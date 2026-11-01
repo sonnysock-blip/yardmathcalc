@@ -110,6 +110,24 @@ R["lime"]=((v,h)=>{ const prod=v.cce>0?v.req/(v.cce/100):0; const total=prod*v.a
         ["Per application",apps>0?h.f(prod/apps,1)+" lb per 1,000 sq ft":"0"],["Bags needed",String(bags)],["Area limed",h.c(v.area)+" sq ft"]];
       if(v.price>0) rows.push(["Estimated cost","$"+h.f(bags*v.price,2)]);
       return {big:[h.f(total,0),"pounds of lime"], rows:rows, note:"Follow your soil test and the product label first. Brand rates on bags can differ from this general calculation."}; });
+R["pavercount"]=((v,h)=>{ const cell=(v.pl+v.joint)*(v.pw+v.joint)/144;
+      const n=cell>0?v.area/cell:0, bags=v.cov>0?v.area/v.cov:0;
+      const rows=[["Area with extra",h.f(v.area,0)+" sq ft"],["Pavers per square foot",cell>0?h.f(1/cell,2):"0"],["Polymeric sand, 50 lb bags",h.c(bags)]];
+      if(v.price>0) rows.push(["Estimated paver cost","$"+h.f(h.c(n)*v.price,2)]);
+      return {big:[h.c(n),"pavers"], rows:rows, note:"Sand is figured on the same area as the pavers, so it runs slightly high. Bag coverage depends on joint width and depth, so use the figure on your bag."}; });
+R["lfabric"]=((v,h)=>{ const eff=v.rw-v.ov/12; const roll=v.rw*v.rl;
+      const useful=eff>0&&v.rw>0?v.rl*eff:0;
+      const rolls=useful>0?v.area/useful:0;
+      const seamFt=eff>0?(v.area/eff):0;
+      const staples=v.sp>0?(seamFt*2/v.sp):0;
+      const rows=[["Area with extra",h.f(v.area,0)+" sq ft"],["One roll covers about",h.f(useful,0)+" sq ft after overlap"],["Rolls (rounded up)",h.c(rolls)],["Staples, rough count",h.c(staples)]];
+      if(v.price>0) rows.push(["Estimated cost","$"+h.f(h.c(rolls)*v.price,2)]);
+      return {big:[h.c(rolls),"rolls"], rows:rows, note:"Staples are a rough estimate for pinning both edges of each strip. Add more on slopes."}; });
+R["ledging"]=((v,h)=>{ const L=v.len*(1+v.extra/100);
+      const pcs=v.seg>0?L/v.seg:0, stakes=v.stk>0?L/v.stk+1:0;
+      const rows=[["Length with extra",h.f(L,1)+" ft"],["Pieces (rounded up)",h.c(pcs)],["Stakes, rough count",h.c(stakes)]];
+      if(v.price>0) rows.push(["Estimated cost","$"+h.f(h.c(pcs)*v.price,2)]);
+      return {big:[h.c(pcs),"pieces"], rows:rows, note:"Stakes may come with the edging. Curves may need extra stakes."}; });
 
 const h={f:(n,d)=>isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"0",
          c:n=>isFinite(n)&&n>0?Math.ceil(n-1e-9).toLocaleString("en-US"):"0"};
