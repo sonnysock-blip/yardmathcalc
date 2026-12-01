@@ -128,6 +128,20 @@ R["ledging"]=((v,h)=>{ const L=v.len*(1+v.extra/100);
       const rows=[["Length with extra",h.f(L,1)+" ft"],["Pieces (rounded up)",h.c(pcs)],["Stakes, rough count",h.c(stakes)]];
       if(v.price>0) rows.push(["Estimated cost","$"+h.f(h.c(pcs)*v.price,2)]);
       return {big:[h.c(pcs),"pieces"], rows:rows, note:"Stakes may come with the edging. Curves may need extra stakes."}; });
+R["raingarden"]=((v,h)=>{ const T=[[0.19,0.15,0.08,0.03],[0.34,0.25,0.16,0.06],[0.43,0.32,0.20,0.10]];
+      const row=T[Math.min(2,Math.max(0,Math.round(v.soil)))]||T[1]; const fac=row[Math.min(3,Math.max(0,Math.round(v.loc)))]||0;
+      const a=v.drain*fac, yd=a*v.depth/12/27;
+      const rows=[["Size factor",h.f(fac,2)+" of drainage area"],["Soil to dig out",h.f(yd,1)+" cu yd"],["Smaller garden that still handles about 90% of runoff",h.f(a*0.7,0)+" sq ft"]];
+      if(a>300) rows.push(["Note","Over 300 sq ft: split into smaller gardens"]);
+      return {big:[h.f(a,0),"sq ft of rain garden"], rows:rows, note:"Based on the University of Nebraska NebGuide G1758 sizing table. Keep the garden at least 10 ft from the house and make it about twice as long as it is wide."}; });
+R["turfinfill"]=((v,h)=>{ const lin=v.rw>0?v.area/v.rw:0, lb=v.area*v.rate, bags=v.bag>0?lb/v.bag:0;
+      const rows=[["Area with extra",h.f(v.area,0)+" sq ft"],["Turf to cut",h.f(lin,1)+" linear ft at "+h.f(v.rw,0)+" ft wide"],["Infill",h.c(lb)+" lb"]];
+      if(v.price>0) rows.push(["Estimated infill cost","$"+h.f(h.c(bags)*v.price,2)]);
+      return {big:[h.c(bags),"bags of infill"], rows:rows, note:"Infill is figured on the area with extra, so it runs slightly high. Rates vary by pile height and product, so follow your turf's instructions."}; });
+R["flagstone"]=((v,h)=>{ const tons=v.cov>0?v.area/v.cov:0, pal=v.pal>0?tons/v.pal:0;
+      const rows=[["Area with extra",h.f(v.area,0)+" sq ft"],["Tons (exact)",h.f(tons,2)],["Pallets, about",h.f(pal,1)]];
+      if(v.price>0) rows.push(["Estimated cost","$"+h.f(tons*v.price,2)]);
+      return {big:[h.f(tons,1),"tons of flagstone"], rows:rows, note:"Coverage depends on thickness and cut, and suppliers list wide ranges. Ask for the figure for your exact stone."}; });
 
 const h={f:(n,d)=>isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"0",
          c:n=>isFinite(n)&&n>0?Math.ceil(n-1e-9).toLocaleString("en-US"):"0"};
